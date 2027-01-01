@@ -224,7 +224,7 @@ function uploader(){const btn=$("up"),msg=$("upmsg");if(!btn)return;
   try{const d=await (await fetch(SCORE_URL,{method:"POST",body:JSON.stringify({...data,name})})).json();if(!d.ok)throw 0;
    btn.textContent="已上傳";msg.textContent="";loadClass(data.board)}
   catch{btn.disabled=false;msg.textContent="上傳失敗，請檢查網路後再試一次。"}}}
-function boardHTML(k){if(SCORE_URL)return `<p><strong>全班排行榜</strong>（${boardName(k)}）</p><div id="cb"></div><p class="muted">先比答對題數，再比作答時間。</p>`;
+function boardHTML(k){if(SCORE_URL)return `<p><strong>排行榜</strong>（${boardName(k)}）</p><div id="cb"></div><p class="muted">先比答對題數，再比作答時間。</p>`;
  const list=load("chemRank",{})[k]||[];
  return `<p><strong>排行榜</strong>（${boardName(k)}）</p>`+(list.length?rows(list):`<p class="muted">還沒有紀錄。完成一回合就會上榜。</p>`)+`<p class="muted">先比答對題數，再比作答時間。紀錄只存在這台裝置。</p>`}
 function showBoard(){stage.innerHTML=boardHTML(key())+`<div class="row" style="margin-top:12px"><button class="go" id="again">開始挑戰</button>${SCORE_URL?"":'<button id="wipe">清除排行榜</button>'}</div>`;
