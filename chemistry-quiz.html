@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>化學式練習場</title>
+<meta name="claude:search" content="給學生背化學式的中文小遊戲。看物質中文名稱輸入化學式，作答後顯示物質簡介和維基百科連結。可選分類、題數，並重練答錯的題目。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 版面：單欄，題目像試劑瓶標籤 */
+:root{--bg:#eef2f4;--card:#fff;--ink:#14242e;--muted:#526672;--line:#c3d0d7;--accent:#0b6e79;--on:#fff;--amber:#a85d0a;--ok:#1c7a43;--bad:#b3322b;
+--zh:"Noto Sans TC",system-ui,sans-serif;--f:"Space Grotesk","Noto Sans TC",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171c;--card:#18242b;--ink:#e6eef2;--muted:#9bb0bb;--line:#31444f;--accent:#5cc5cf;--on:#06262a;--amber:#efad55;--ok:#6fd397;--bad:#ff928a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171c;--card:#18242b;--ink:#e6eef2;--muted:#9bb0bb;--line:#31444f;--accent:#5cc5cf;--on:#06262a;--amber:#efad55;--ok:#6fd397;--bad:#ff928a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 var(--zh)}
+main{max-width:600px;margin:auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.6rem;font-weight:900;margin:0}
+p{margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:500 .95rem var(--zh);border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on)}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;padding:11px 20px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.label{margin-top:20px;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:20px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line)}
+.top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.85rem}
+.name{font-size:clamp(2rem,9vw,3rem);font-weight:900;text-align:center;margin:20px 0;line-height:1.3}
+input{width:100%;font:700 1.8rem var(--f);text-align:center;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.preview{min-height:2.6rem;text-align:center;font:500 1.4rem var(--f);color:var(--muted);margin:6px 0}
+sub{font-size:.65em;line-height:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.verdict{font-size:1.3rem;font-weight:900;text-align:center}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.formula{font:700 clamp(2.2rem,10vw,3.2rem) var(--f);text-align:center;color:var(--accent);margin:6px 0;overflow-wrap:anywhere}
+.intro{border-top:1.5px dashed var(--line);margin:14px 0;padding-top:14px}
+a{color:var(--accent);font-weight:700}
+ul{padding:0;list-style:none;margin:12px 0}
+li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kp{margin:6px 0 14px;display:grid;gap:8px}
+.kp button{min-width:0;padding:4px 0;line-height:1.3;touch-action:manipulation}
+.tabs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px}
+.tabs button{min-height:36px;font-family:var(--f)}
+.tabs button{grid-column:span 3}.tabs .brow{grid-column:span 8;font-family:var(--zh)}.tabs .rad{grid-column:1/-1}
+.nine.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.val-ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.val-ans button{font:700 1.4rem var(--f);min-height:56px;padding:0}
+.panel{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px;max-height:65vh;overflow:auto}
+.panel h2{font:700 1rem var(--zh);margin:12px 0 6px;color:var(--accent)}
+.ions{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.ions div{border:1px solid var(--line);border-radius:6px;padding:4px;text-align:center;font-size:.85rem;line-height:1.5}
+.ions b{display:block;font:700 1.1rem/1.8 var(--f)}
+sup{font-size:.65em;line-height:0}
+#lens{gap:6px}#lens button{padding:8px 9px}
+.who{display:flex;gap:8px;margin-top:12px}
+.who input{flex:1;min-width:0;font:500 1rem var(--zh);text-align:left;padding:8px 12px}
+.who button{white-space:nowrap}
+.board li span{min-width:0;overflow-wrap:anywhere}
+.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.nine button{min-height:58px;font:700 1.35rem var(--f)}
+.nine small{display:block;font:400 .75rem var(--zh);color:var(--muted)}
+.nine button:disabled{opacity:.35;cursor:default;border-style:dashed}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.nums button{min-height:42px;font:700 1.1rem var(--f)}
+.nums .txt{font:500 .9rem var(--zh)}
+</style>
+<main lang="zh-Hant">
+<h1>化學式練習場</h1>
+<p class="muted">練習寫化學式和記價數。注意大小寫：Co 是鈷，CO 是一氧化碳。</p>
+<div class="chips" id="modes" role="group" aria-label="測驗種類"></div>
+<div class="chips" id="cats" role="group" aria-label="題目分類"></div>
+<div class="chips" id="lens" role="group" aria-label="題數"></div>
+<div class="panel" id="vpanel" hidden></div>
+<div class="who"><input id="nick" maxlength="12" placeholder="你的暱稱（排行榜用）" aria-label="暱稱" autocomplete="off"><button type="button" id="rank">排行榜</button></div>
+<section class="label" id="stage" aria-live="polite"></section>
+</main>
+<script>
+// ★ 全班排行榜：把 Apps Script 部署後拿到的網址（結尾是 /exec）貼在引號裡
+const SCORE_URL="https://script.google.com/macros/s/AKfycbyO4PiquoteJH5Fzb7AfKEx6mvXDz_ilsGi46FU88NRWHlIMr4yxHtHS9kWgwBgURqO/exec";
+
+// [分類, 名稱, 化學式(|分隔可接受寫法), 簡介, 維基條目]
+const DATA=`氧化物;氧化汞;HgO;紅色或橘黃色固體，加熱會分解成汞和氧氣。拉瓦節等人研究氧氣時曾用到它。有劇毒。
+氧化物;水;H2O;生命不可缺少的物質，常溫下為無色液體，是很常見的溶劑。
+氧化物;二氧化碳;CO2;無色氣體，能使澄清石灰水變混濁。固體稱為乾冰。
+氧化物;一氧化碳;CO;無色無味的有毒氣體，含碳燃料燃燒不完全時產生，會妨礙血液運送氧氣。
+氧化物;氧化鎂;MgO;白色固體，鎂帶燃燒後的產物，熔點高，可作耐火材料。
+氧化物;氧化鈣;CaO;俗稱生石灰，遇水會放出大量熱，常作乾燥劑。
+氧化物;氧化銅;CuO;黑色固體，銅在空氣中加熱可生成，可被碳或氫氣還原成銅。
+氧化物;氧化亞銅;Cu2O;紅色固體，其中銅的氧化數為 +1。
+氧化物;氧化鐵;Fe2O3;紅棕色固體，是鐵鏽和赤鐵礦的主要成分，可作紅色顏料。
+氧化物;四氧化三鐵;Fe3O4;黑色且具磁性，是磁鐵礦的主要成分。
+氧化物;氧化鋁;Al2O3;鋁表面的緻密保護層。紅寶石和藍寶石的主要成分也是它。
+氧化物;二氧化硫;SO2;有刺激性氣味的氣體，是造成酸雨的污染物之一。
+氧化物;三氧化硫;SO3;溶於水生成硫酸，是製造硫酸的中間產物。
+氧化物;一氧化氮;NO;無色氣體，在空氣中很快氧化成二氧化氮。
+氧化物;二氧化氮;NO2;紅棕色有毒氣體，常見於汽機車廢氣。
+氧化物;二氧化矽;SiO2;砂和石英的主要成分，是製造玻璃的原料。
+氧化物;二氧化錳;MnO2;黑色固體，常作雙氧水分解製氧的催化劑，也用於乾電池。
+氧化物;過氧化氫;H2O2;水溶液俗稱雙氧水，可用於消毒和漂白。
+酸;鹽酸;HCl;氯化氫的水溶液，是強酸。胃液中含有鹽酸。
+酸;硫酸;H2SO4;強酸，濃硫酸有強烈脫水性。稀釋時要把酸慢慢倒入水中。
+酸;硝酸;HNO3;強酸，也是強氧化劑，常用於製造肥料和炸藥。
+酸;碳酸;H2CO3;二氧化碳溶於水生成的弱酸，不穩定，容易分解。
+酸;磷酸;H3PO4;中等強度的酸，可樂等飲料中常添加。
+酸;乙酸;CH3COOH|C2H4O2;俗稱醋酸，是食醋酸味的來源。
+鹼;氫氧化鈉;NaOH;俗稱燒鹼或苛性鈉，有強腐蝕性，用於製造肥皂。
+鹼;氫氧化鉀;KOH;俗稱苛性鉀，是強鹼，可用於製造液體肥皂。
+鹼;氫氧化鈣;Ca(OH)2;俗稱熟石灰，水溶液稱為石灰水。
+鹼;氫氧化鋇;Ba(OH)2;強鹼，鋇化合物多具毒性。
+鹼;氫氧化鋁;Al(OH)3;白色固體，具兩性，可作胃藥中的制酸劑。
+鹼;氨;NH3;有刺鼻味的氣體，極易溶於水，水溶液呈鹼性。
+鹽;氯化鈉;NaCl;食鹽的主要成分。
+鹽;氯化鉀;KCl;可作鉀肥，也用於低鈉鹽。
+鹽;氯化鈣;CaCl2;容易吸水，常作乾燥劑和融雪劑。
+鹽;氯化鎂;MgCl2;鹽滷的主要成分之一，可用來製作豆腐。
+鹽;氯化銀;AgCl;白色沉澱，照光後會逐漸變暗。
+鹽;氯化銨;NH4Cl;白色固體，可作氮肥。
+鹽;碳酸鈣;CaCO3;大理石、石灰石和貝殼的主要成分，遇酸產生二氧化碳。
+鹽;碳酸鈉;Na2CO3;俗稱蘇打或純鹼，水溶液呈鹼性。
+鹽;碳酸氫鈉;NaHCO3;俗稱小蘇打，受熱產生二氧化碳，可用於烘焙。
+鹽;硫酸銅;CuSO4;無水物為白色，遇水變藍，可用來檢驗水。
+鹽;硫酸鈣;CaSO4;石膏的主要成分。
+鹽;硫酸鋇;BaSO4;難溶於水，醫療上作 X 光攝影的顯影劑。
+鹽;硝酸鉀;KNO3;俗稱硝石，是黑火藥的成分之一。
+鹽;硝酸銀;AgNO3;可用來檢驗氯離子，沾到皮膚會留下黑斑。
+鹽;過錳酸鉀;KMnO4;深紫色晶體，是強氧化劑。
+鹽;碘化鉀;KI;白色固體，可幫助雙氧水快速分解。
+其他;甲烷;CH4;天然氣的主要成分，也是一種溫室氣體。
+其他;乙醇;C2H5OH|C2H6O;俗稱酒精，可飲用酒類中的成分，75% 水溶液常用於消毒。
+其他;葡萄糖;C6H12O6;光合作用的產物，是細胞重要的能量來源。
+其他;硫化氫;H2S;有臭雞蛋味的有毒氣體。`.split("\n").map(l=>{const [cat,name,f,intro]=l.split(";");return{cat,name,ans:f.split("|"),intro}});
+
+const clean=s=>s.normalize("NFKC").replace(/\s/g,"");
+const pretty=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";").replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>");
+function atoms(f){const st=[{}];const re=/([A-Z][a-z]?)(\d*)|(\()|\)(\d*)|(.)/g;let m;
+ while((m=re.exec(f))){const top=st[st.length-1];
+  if(m[1])top[m[1]]=(top[m[1]]||0)+ +(m[2]||1);
+  else if(m[3])st.push({});
+  else if(m[5]||st.length<2)return null;
+  else{const g=st.pop(),p=st[st.length-1];for(const k in g)p[k]=(p[k]||0)+g[k]*+(m[4]||1)}}
+ return st.length===1?JSON.stringify(Object.entries(st[0]).sort()):null}
+function judge(input,q){const s=clean(input);
+ if(q.ans.includes(s))return{ok:true};
+ if(q.ans.some(a=>a.toLowerCase()===s.toLowerCase()))return{ok:false,tip:"字母對了，但大小寫錯了。元素符號第一個字母大寫，第二個小寫。"};
+ const a=atoms(s);
+ if(a&&q.ans.some(x=>atoms(x)===a))return{ok:false,tip:"原子種類和數目正確，但寫法或順序不是慣用的化學式。"};
+ return{ok:false,tip:""}}
+
+// 各族元素（符號+中文名），每族最多 9 個，剛好放進九宮格
+const GROUPS=["H氫 Li鋰 Na鈉 K鉀 Rb銣 Cs銫 Fr鍅","Be鈹 Mg鎂 Ca鈣 Sr鍶 Ba鋇 Ra鐳","Sc鈧 Y釔 La鑭 Ac錒","Ti鈦 Zr鋯 Hf鉿","V釩 Nb鈮 Ta鉭","Cr鉻 Mo鉬 W鎢","Mn錳 Tc鎝 Re錸","Fe鐵 Ru釕 Os鋨","Co鈷 Rh銠 Ir銥","Ni鎳 Pd鈀 Pt鉑","Cu銅 Ag銀 Au金","Zn鋅 Cd鎘 Hg汞","B硼 Al鋁 Ga鎵 In銦 Tl鉈","C碳 Si矽 Ge鍺 Sn錫 Pb鉛","N氮 P磷 As砷 Sb銻 Bi鉍","O氧 S硫 Se硒 Te碲 Po釙","F氟 Cl氯 Br溴 I碘 At砈","He氦 Ne氖 Ar氬 Kr氪 Xe氙 Rn氡"]
+ .map(g=>g.split(" ").map(e=>{const [,sym,zh]=e.match(/^([A-Za-z]+)(.+)$/);return[sym,zh]}));
+// B 族（第 3～12 族）照週期表橫列排
+const BROWS=["Sc鈧 Ti鈦 V釩 Cr鉻 Mn錳 Fe鐵 Co鈷 Ni鎳 Cu銅 Zn鋅","Y釔 Zr鋯 Nb鈮 Mo鉬 Tc鎝 Ru釕 Rh銠 Pd鈀 Ag銀 Cd鎘","La鑭 Hf鉿 Ta鉭 W鎢 Re錸 Os鋨 Ir銥 Pt鉑 Au金 Hg汞"]
+ .map(g=>g.split(" ").map(e=>{const [,sym,zh]=e.match(/^([A-Za-z]+)(.+)$/);return[sym,zh]}));
+const PAGES=[GROUPS[0],GROUPS[1],...GROUPS.slice(12),...BROWS];
+const RADICALS=[["OH","氫氧根"],["NH4","銨根"],["NO3","硝酸根"],["SO4","硫酸根"],["CO3","碳酸根"],["HCO3","碳酸氫根"],["PO4","磷酸根"],["MnO4","過錳酸根"],["CH3COO","醋酸根"]];
+let tab=0;
+function keypad(box,inp){
+ const put=(text,back)=>{let a=inp.selectionStart,b=inp.selectionEnd;
+  if(back&&a===b){const m=inp.value.slice(0,a).match(/([A-Z][a-z]|[\s\S])$/);a-=m?m[0].length:0}
+  inp.setRangeText(text,a,b,"end");inp.dispatchEvent(new Event("input"))};
+ const btn=(parent,html,fn,cls)=>{const b=document.createElement("button");b.type="button";b.innerHTML=html;if(cls)b.className=cls;b.onclick=fn;parent.append(b);return b};
+ const div=c=>{const d=document.createElement("div");d.className=c;box.append(d);return d};
+ const cap=t=>div("muted").textContent=t;
+ cap("選擇族、B族橫列或原子團");const tabs=div("tabs"),nine=div("nine");cap("下標數字與符號");const nums=div("nums");
+ const show=t=>{tab=t;[...tabs.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===t));
+  const list=t<11?PAGES[t]:RADICALS,isB=t>=8&&t<11;nine.className=isB?"nine five":"nine";nine.innerHTML="";
+  for(let k=0;k<(isB?10:9);k++){const e=list[k];
+   if(e)btn(nine,pretty(e[0])+`<small>${e[1]}</small>`,()=>put(e[0]));
+   else btn(nine,"&nbsp;",null).disabled=true}};
+ [1,2,13,14,15,16,17,18].forEach((g,k)=>btn(tabs,g,()=>show(k)).setAttribute("aria-label",g+"族"));
+ ["第四列","第五列","第六列"].forEach((t,k)=>btn(tabs,"B族"+t,()=>show(8+k),"brow"));
+ btn(tabs,"原子團",()=>show(11),"rad");
+ for(const n of "1234567890")btn(nums,n,()=>put(n));
+ btn(nums,"(",()=>put("("));btn(nums,")",()=>put(")"));
+ btn(nums,"⌫",()=>put("",true)).setAttribute("aria-label","刪除");
+ btn(nums,"清除",()=>{inp.select();put("")},"txt");
+ btn(nums,"收起",()=>{box.hidden=true},"txt");
+ box.onmousedown=e=>e.preventDefault();
+ inp.onfocus=inp.onclick=()=>box.hidden=false;
+ show(tab)}
+
+// 價數表：[價數, "化學式:中文名" ...]
+const VALENCE=[
+["+1","H:氫 Li:鋰 Na:鈉 K:鉀 Rb:銣 Cs:銫 Ag:銀 Cu:亞銅 NH4:銨根"],
+["+2","Be:鈹 Mg:鎂 Ca:鈣 Sr:鍶 Ba:鋇 Zn:鋅 Cd:鎘 Cu:銅 Hg:汞 Hg2:亞汞 Fe:亞鐵 Co:亞鈷 Ni:鎳 Mn:錳 Sn:亞錫 Pb:鉛"],
+["+3","Al:鋁 Fe:鐵 Cr:鉻 Co:鈷 Au:金"],
+["+4","Sn:錫 Pb:四價鉛"],
+["−1","F:氟 Cl:氯 Br:溴 I:碘 H:負氫 OH:氫氧根 NO3:硝酸根 NO2:亞硝酸根 CH3COO:醋酸根 HCO3:碳酸氫根 HSO4:硫酸氫根 H2PO4:磷酸二氫根 MnO4:過錳酸根 CN:氰根 ClO:次氯酸根 ClO2:亞氯酸根 ClO3:氯酸根 ClO4:過氯酸根"],
+["−2","O:氧 S:硫 O2:過氧根 SO4:硫酸根 SO3:亞硫酸根 S2O3:硫代硫酸根 CO3:碳酸根 C2O4:草酸根 SiO3:矽酸根 CrO4:鉻酸根 Cr2O7:二鉻酸根 MnO4:錳酸根 HPO4:磷酸氫根"],
+["−3","N:氮 P:磷 PO4:磷酸根"]];
+const valence=()=>`<p class="muted">正價寫前面、負價寫後面，價數交叉當下標後約分。例：Al³⁺ 和 O²⁻ → Al<sub>2</sub>O<sub>3</sub>。原子團超過 1 個要加括號。</p>`+VALENCE.map(([v,t])=>`<h2>${v} 價</h2><div class="ions">${t.split(" ").map(x=>{const [f,n]=x.split(":"),c=(v[1]>1?v[1]:"")+v[0];return `<div><b>${pretty(f)}<sup>${c}</sup></b>${n}</div>`}).join("")}</div>`).join("");
+
+// 價數測驗題庫：由價數表產生（名稱本身就透露答案的項目不出題）
+const VDATA=VALENCE.flatMap(([v,t])=>t.split(" ").map(x=>{const [f,n]=x.split(":");return{cat:v[0]==="+"?"陽離子":"陰離子",name:n+" "+f,zh:n,f,ans:[v]}})).filter(d=>d.zh!=="四價鉛"&&d.zh!=="負氫");
+let mode="f",peeked=false;
+const key=()=>(mode==="v"?"價數・":"")+cat+"|"+len;
+const ion=(f,v)=>pretty(f)+`<sup>${(v[1]>1?v[1]:"")+v[0]}</sup>`;
+
+const $=id=>document.getElementById(id),stage=$("stage");
+let cat="全部",len=10,quiz=[],i=0,score=0,wrong=[],ms=0,t0=0,retry=false;
+const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const mem={};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return mem[k]??d}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const nick=()=>$("nick").value.trim()||"匿名";
+const boardName=k=>{const [c,n]=k.split("|");return c+"・"+(+n?n+" 題":"全部題目")};
+const better=(a,b)=>b.score-a.score||a.ms-b.ms;
+function record(){const all=load("chemRank",{}),k=key(),me={name:nick(),score,total:quiz.length,ms};
+ const list=all[k]||[],old=list.find(r=>r.name===me.name);
+ if(!old||better(me,old)<0)all[k]=[...list.filter(r=>r.name!==me.name),me].sort(better).slice(0,10);
+ save("chemRank",all)}
+const rows=list=>`<ul class="board">${list.map((r,n)=>`<li><span>${n+1}. ${esc(String(r.name))}</span><b>${+r.score}/${+r.total}・${(r.ms/1000).toFixed(1)} 秒</b></li>`).join("")}</ul>`;
+async function loadClass(k){const box=$("cb");if(!box)return;box.textContent="讀取中…";
+ try{const d=await (await fetch(SCORE_URL+"?board="+encodeURIComponent(k))).json();if(!d.ok)throw 0;
+  box.innerHTML=d.list.length?rows(d.list):"還沒有人上傳成績。"}
+ catch{box.textContent="讀不到全班排行榜，請檢查網路後再按一次「排行榜」。"}}
+function uploader(){const btn=$("up"),msg=$("upmsg");if(!btn)return;
+ const data={board:key(),score,total:quiz.length,ms:Math.max(1,Math.round(ms))};
+ btn.onclick=async()=>{const name=$("nick").value.trim();
+  if(!name){msg.textContent="請先在上方輸入暱稱。";$("nick").focus();return}
+  btn.disabled=true;msg.textContent="上傳中…";
+  try{const d=await (await fetch(SCORE_URL,{method:"POST",body:JSON.stringify({...data,name})})).json();if(!d.ok)throw 0;
+   btn.textContent="已上傳";msg.textContent="";loadClass(data.board)}
+  catch{btn.disabled=false;msg.textContent="上傳失敗，請檢查網路後再試一次。"}}}
+function boardHTML(k){if(SCORE_URL)return `<p><strong>全班排行榜</strong>（${boardName(k)}）</p><div id="cb"></div><p class="muted">先比答對題數，再比作答時間。</p>`;
+ const list=load("chemRank",{})[k]||[];
+ return `<p><strong>排行榜</strong>（${boardName(k)}）</p>`+(list.length?rows(list):`<p class="muted">還沒有紀錄。完成一回合就會上榜。</p>`)+`<p class="muted">先比答對題數，再比作答時間。紀錄只存在這台裝置。</p>`}
+function showBoard(){stage.innerHTML=boardHTML(key())+`<div class="row" style="margin-top:12px"><button class="go" id="again">開始挑戰</button>${SCORE_URL?"":'<button id="wipe">清除排行榜</button>'}</div>`;
+ loadClass(key());if(SCORE_URL){$("again").onclick=()=>start();return}
+ $("again").onclick=()=>start();
+ $("wipe").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="再按一次確定清除";return}save("chemRank",{});showBoard()}}
+function chips(box,list,get,set,fmt){box.innerHTML="";list.forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);b.setAttribute("aria-pressed",v===get());b.onclick=()=>{set(v);menus();start()};box.append(b)})}
+function menus(){chips($("modes"),["f","v"],()=>mode,v=>{if(v!==mode)cat="全部";mode=v},v=>v==="f"?"化學式測驗":"價數測驗");chips($("cats"),mode==="v"?["全部","陽離子","陰離子"]:["全部","氧化物","酸","鹼","鹽","其他"],()=>cat,v=>cat=v,v=>v);chips($("lens"),[5,10,20,0],()=>len,v=>len=v,v=>v?v+" 題":"全部題目");
+ const b=document.createElement("button");b.textContent="價數表";b.id="vbtn";b.setAttribute("aria-expanded",!$("vpanel").hidden);
+ b.onclick=()=>{const p=$("vpanel");p.hidden=!p.hidden;if(mode==="v"&&!p.hidden&&$("stage").querySelector(".val-ans"))peeked=true;b.setAttribute("aria-expanded",!p.hidden)};$("lens").append(b)}
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a}
+function start(list){const pool=shuffle(list?[...list]:(mode==="v"?VDATA:DATA).filter(d=>cat==="全部"||d.cat===cat));quiz=!list&&len?pool.slice(0,len):pool;i=0;score=0;wrong=[];ms=0;retry=!!list;peeked=mode==="v"&&!$("vpanel").hidden;ask()}
+function head(q){return `<div class="top"><span>第 ${i+1} / ${quiz.length} 題・${q.cat}</span><span>答對 ${score} 題</span></div>`}
+function askV(q){
+ stage.innerHTML=head(q)+`<p class="name">${q.zh}<br>${pretty(q.f)}</p><p class="muted" style="text-align:center">是幾價？</p><div class="val-ans">${["+1","+2","+3","+4","-1","-2","-3"].map(v=>`<button type="button" data-v="${v.replace("-","−")}">${v.replace("-","−")}</button>`).join("")}</div><div class="row"><button type="button" id="skip">不會，看解答</button></div>`;
+ stage.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>answerV(b.dataset.v));
+ $("skip").onclick=()=>answerV("")}
+function answerV(v){ms+=Date.now()-t0;const q=quiz[i],ok=v===q.ans[0];if(ok)score++;else wrong.push(q);
+ const others=VDATA.filter(d=>d.f===q.f&&d!==q);
+ stage.innerHTML=head(q)+`<p class="verdict ${ok?"ok":"bad"}">${ok?"✓ 答對了！":v?"✗ 答錯了":"看看解答"}</p>`+
+ (!ok&&v?`<p class="muted" style="text-align:center">你的答案：${v}</p>`:"")+
+ `<p class="name" style="margin:12px 0 0;font-size:1.6rem">${q.zh}</p><p class="formula">${ion(q.f,q.ans[0])}</p><p style="text-align:center">${q.zh}是 ${q.ans[0]} 價</p>`+
+ (others.length?`<p class="muted" style="text-align:center">比較：${others.map(d=>`${d.zh} ${ion(d.f,d.ans[0])}`).join("、")}</p>`:"")+
+ `<div class="row" style="margin-top:14px"><button class="go" id="next">${i+1<quiz.length?"下一題":"看成績"}</button></div>`;
+ $("next").onclick=()=>{++i<quiz.length?ask():end()};$("next").focus()}
+function ask(){const q=quiz[i];t0=Date.now();if(mode==="v")return askV(q);
+ stage.innerHTML=head(q)+`<p class="name">${q.name}</p><form id="form"><input id="ans" aria-label="輸入化學式" placeholder="點此輸入" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="preview" id="pv"></div><div class="kp" id="kp" hidden></div><div class="row"><button class="go">送出答案</button><button type="button" id="skip">不會，看解答</button></div></form>`;
+ const inp=$("ans");inp.oninput=()=>$("pv").innerHTML=pretty(clean(inp.value));
+ keypad($("kp"),inp);
+ $("form").onsubmit=e=>{e.preventDefault();if(clean(inp.value))answer(inp.value)};
+ $("skip").onclick=()=>answer("")}
+function answer(v){ms+=Date.now()-t0;const q=quiz[i],r=judge(v,q);if(r.ok)score++;else wrong.push(q);
+ const url="https://zh.wikipedia.org/zh-tw/"+encodeURIComponent(q.name);
+ stage.innerHTML=head(q)+`<p class="verdict ${r.ok?"ok":"bad"}">${r.ok?"✓ 答對了！":v?"✗ 答錯了":"看看解答"}</p>`+
+ (!r.ok&&v?`<p class="muted" style="text-align:center">你的答案：${pretty(clean(v))}${r.tip?"<br>"+r.tip:""}</p>`:"")+
+ `<p class="name" style="margin:12px 0 0;font-size:1.6rem">${q.name}</p><p class="formula">${pretty(q.ans[0])}</p>
+ <div class="intro"><p><strong>物質簡介</strong></p><p>${q.intro}</p><p style="margin-top:8px"><a href="${url}" target="_blank" rel="noopener">在維基百科閱讀「${q.name}」↗</a></p></div>
+ <div class="row"><button class="go" id="next">${i+1<quiz.length?"下一題":"看成績"}</button></div>`;
+ $("next").onclick=()=>{++i<quiz.length?(ask(),$("ans").focus()):end()};$("next").focus()}
+function end(){if(!retry&&!peeked)record();stage.innerHTML=`<p class="verdict">本回合成績</p><p class="formula">${score} / ${quiz.length}</p>`+
+ (wrong.length?`<p>需要再練習：</p><ul>${wrong.map(q=>`<li><span>${q.name}</span><b>${pretty(q.ans[0])}</b></li>`).join("")}</ul>`:`<p style="text-align:center">全部答對！</p>`)+
+ `<div class="row">${wrong.length?'<button class="go" id="redo">重練錯題</button>':""}<button id="again">再玩一回</button></div>`+
+ (retry?"":`<div class="intro">${peeked?'<p class="muted">本回合看過價數表，成績不列入排行榜。</p>':""}${SCORE_URL&&!peeked?'<div class="row"><button class="go" id="up">上傳分數</button></div><p class="muted" id="upmsg" style="text-align:center"></p>':""}${boardHTML(key())}</div>`);
+ if(wrong.length){const w=wrong;$("redo").onclick=()=>start(w)}$("again").onclick=()=>start();
+ uploader();loadClass(key())}
+$("nick").value=load("chemNick","");$("nick").oninput=()=>save("chemNick",$("nick").value);
+$("rank").onclick=showBoard;
+$("vpanel").innerHTML=valence();
+menus();start();
+</script>
+</html>
