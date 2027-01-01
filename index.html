@@ -40,9 +40,10 @@ ul{padding:0;list-style:none;margin:12px 0}
 li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .kp{margin:6px 0 14px;display:grid;gap:8px}
 .kp button{min-width:0;padding:4px 0;line-height:1.3;touch-action:manipulation}
-.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.tabs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px}
 .tabs button{min-height:36px;font-family:var(--f)}
-.tabs .rad{grid-column:1/-1}
+.tabs button{grid-column:span 3}.tabs .brow{grid-column:span 8;font-family:var(--zh)}.tabs .rad{grid-column:1/-1}
+.nine.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 .val-ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
 .val-ans button{font:700 1.4rem var(--f);min-height:56px;padding:0}
 .panel{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px;max-height:65vh;overflow:auto}
@@ -146,6 +147,10 @@ function judge(input,q){const s=clean(input);
 // 各族元素（符號+中文名），每族最多 9 個，剛好放進九宮格
 const GROUPS=["H氫 Li鋰 Na鈉 K鉀 Rb銣 Cs銫 Fr鍅","Be鈹 Mg鎂 Ca鈣 Sr鍶 Ba鋇 Ra鐳","Sc鈧 Y釔 La鑭 Ac錒","Ti鈦 Zr鋯 Hf鉿","V釩 Nb鈮 Ta鉭","Cr鉻 Mo鉬 W鎢","Mn錳 Tc鎝 Re錸","Fe鐵 Ru釕 Os鋨","Co鈷 Rh銠 Ir銥","Ni鎳 Pd鈀 Pt鉑","Cu銅 Ag銀 Au金","Zn鋅 Cd鎘 Hg汞","B硼 Al鋁 Ga鎵 In銦 Tl鉈","C碳 Si矽 Ge鍺 Sn錫 Pb鉛","N氮 P磷 As砷 Sb銻 Bi鉍","O氧 S硫 Se硒 Te碲 Po釙","F氟 Cl氯 Br溴 I碘 At砈","He氦 Ne氖 Ar氬 Kr氪 Xe氙 Rn氡"]
  .map(g=>g.split(" ").map(e=>{const [,sym,zh]=e.match(/^([A-Za-z]+)(.+)$/);return[sym,zh]}));
+// B 族（第 3～12 族）照週期表橫列排
+const BROWS=["Sc鈧 Ti鈦 V釩 Cr鉻 Mn錳 Fe鐵 Co鈷 Ni鎳 Cu銅 Zn鋅","Y釔 Zr鋯 Nb鈮 Mo鉬 Tc鎝 Ru釕 Rh銠 Pd鈀 Ag銀 Cd鎘","La鑭 Hf鉿 Ta鉭 W鎢 Re錸 Os鋨 Ir銥 Pt鉑 Au金 Hg汞"]
+ .map(g=>g.split(" ").map(e=>{const [,sym,zh]=e.match(/^([A-Za-z]+)(.+)$/);return[sym,zh]}));
+const PAGES=[GROUPS[0],GROUPS[1],...GROUPS.slice(12),...BROWS];
 const RADICALS=[["OH","氫氧根"],["NH4","銨根"],["NO3","硝酸根"],["SO4","硫酸根"],["CO3","碳酸根"],["HCO3","碳酸氫根"],["PO4","磷酸根"],["MnO4","過錳酸根"],["CH3COO","醋酸根"]];
 let tab=0;
 function keypad(box,inp){
@@ -155,14 +160,15 @@ function keypad(box,inp){
  const btn=(parent,html,fn,cls)=>{const b=document.createElement("button");b.type="button";b.innerHTML=html;if(cls)b.className=cls;b.onclick=fn;parent.append(b);return b};
  const div=c=>{const d=document.createElement("div");d.className=c;box.append(d);return d};
  const cap=t=>div("muted").textContent=t;
- cap("選擇族（1～18）或原子團");const tabs=div("tabs"),nine=div("nine");cap("下標數字與符號");const nums=div("nums");
+ cap("選擇族、B族橫列或原子團");const tabs=div("tabs"),nine=div("nine");cap("下標數字與符號");const nums=div("nums");
  const show=t=>{tab=t;[...tabs.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===t));
-  const list=t<18?GROUPS[t]:RADICALS;nine.innerHTML="";
-  for(let k=0;k<9;k++){const e=list[k];
+  const list=t<11?PAGES[t]:RADICALS,isB=t>=8&&t<11;nine.className=isB?"nine five":"nine";nine.innerHTML="";
+  for(let k=0;k<(isB?10:9);k++){const e=list[k];
    if(e)btn(nine,pretty(e[0])+`<small>${e[1]}</small>`,()=>put(e[0]));
    else btn(nine,"&nbsp;",null).disabled=true}};
- GROUPS.forEach((_,k)=>btn(tabs,k+1,()=>show(k)).setAttribute("aria-label",(k+1)+"族"));
- btn(tabs,"原子團",()=>show(18),"rad");
+ [1,2,13,14,15,16,17,18].forEach((g,k)=>btn(tabs,g,()=>show(k)).setAttribute("aria-label",g+"族"));
+ ["第四列","第五列","第六列"].forEach((t,k)=>btn(tabs,"B族"+t,()=>show(8+k),"brow"));
+ btn(tabs,"原子團",()=>show(11),"rad");
  for(const n of "1234567890")btn(nums,n,()=>put(n));
  btn(nums,"(",()=>put("("));btn(nums,")",()=>put(")"));
  btn(nums,"⌫",()=>put("",true)).setAttribute("aria-label","刪除");
