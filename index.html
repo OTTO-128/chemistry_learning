@@ -76,6 +76,9 @@ sup{font-size:.65em;line-height:0}
 <section class="label" id="stage" aria-live="polite"></section>
 </main>
 <script>
+// ★ 全班排行榜：把 Apps Script 部署後拿到的網址（結尾是 /exec）貼在引號裡
+const SCORE_URL="https://script.google.com/macros/s/AKfycbyO4PiquoteJH5Fzb7AfKEx6mvXDz_ilsGi46FU88NRWHlIMr4yxHtHS9kWgwBgURqO/exec";
+
 // [分類, 名稱, 化學式(|分隔可接受寫法), 簡介, 維基條目]
 const DATA=`氧化物;氧化汞;HgO;紅色或橘黃色固體，加熱會分解成汞和氧氣。拉瓦節等人研究氧氣時曾用到它。有劇毒。
 氧化物;水;H2O;生命不可缺少的物質，常溫下為無色液體，是很常見的溶劑。
@@ -208,9 +211,24 @@ function record(){const all=load("chemRank",{}),k=key(),me={name:nick(),score,to
  const list=all[k]||[],old=list.find(r=>r.name===me.name);
  if(!old||better(me,old)<0)all[k]=[...list.filter(r=>r.name!==me.name),me].sort(better).slice(0,10);
  save("chemRank",all)}
-function boardHTML(k){const list=load("chemRank",{})[k]||[];
- return `<p><strong>排行榜</strong>（${boardName(k)}）</p>`+(list.length?`<ul class="board">${list.map((r,n)=>`<li><span>${n+1}. ${esc(r.name)}</span><b>${r.score}/${r.total}・${(r.ms/1000).toFixed(1)} 秒</b></li>`).join("")}</ul>`:`<p class="muted">還沒有紀錄。完成一回合就會上榜。</p>`)+`<p class="muted">先比答對題數，再比作答時間。紀錄只存在這台裝置。</p>`}
-function showBoard(){stage.innerHTML=boardHTML(key())+`<div class="row" style="margin-top:12px"><button class="go" id="again">開始挑戰</button><button id="wipe">清除排行榜</button></div>`;
+const rows=list=>`<ul class="board">${list.map((r,n)=>`<li><span>${n+1}. ${esc(String(r.name))}</span><b>${+r.score}/${+r.total}・${(r.ms/1000).toFixed(1)} 秒</b></li>`).join("")}</ul>`;
+async function loadClass(k){const box=$("cb");if(!box)return;box.textContent="讀取中…";
+ try{const d=await (await fetch(SCORE_URL+"?board="+encodeURIComponent(k))).json();if(!d.ok)throw 0;
+  box.innerHTML=d.list.length?rows(d.list):"還沒有人上傳成績。"}
+ catch{box.textContent="讀不到全班排行榜，請檢查網路後再按一次「排行榜」。"}}
+function uploader(){const btn=$("up"),msg=$("upmsg");if(!btn)return;
+ const data={board:key(),score,total:quiz.length,ms:Math.max(1,Math.round(ms))};
+ btn.onclick=async()=>{const name=$("nick").value.trim();
+  if(!name){msg.textContent="請先在上方輸入暱稱。";$("nick").focus();return}
+  btn.disabled=true;msg.textContent="上傳中…";
+  try{const d=await (await fetch(SCORE_URL,{method:"POST",body:JSON.stringify({...data,name})})).json();if(!d.ok)throw 0;
+   btn.textContent="已上傳";msg.textContent="";loadClass(data.board)}
+  catch{btn.disabled=false;msg.textContent="上傳失敗，請檢查網路後再試一次。"}}}
+function boardHTML(k){if(SCORE_URL)return `<p><strong>全班排行榜</strong>（${boardName(k)}）</p><div id="cb"></div><p class="muted">先比答對題數，再比作答時間。</p>`;
+ const list=load("chemRank",{})[k]||[];
+ return `<p><strong>排行榜</strong>（${boardName(k)}）</p>`+(list.length?rows(list):`<p class="muted">還沒有紀錄。完成一回合就會上榜。</p>`)+`<p class="muted">先比答對題數，再比作答時間。紀錄只存在這台裝置。</p>`}
+function showBoard(){stage.innerHTML=boardHTML(key())+`<div class="row" style="margin-top:12px"><button class="go" id="again">開始挑戰</button>${SCORE_URL?"":'<button id="wipe">清除排行榜</button>'}</div>`;
+ loadClass(key());if(SCORE_URL){$("again").onclick=()=>start();return}
  $("again").onclick=()=>start();
  $("wipe").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="再按一次確定清除";return}save("chemRank",{});showBoard()}}
 function chips(box,list,get,set,fmt){box.innerHTML="";list.forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);b.setAttribute("aria-pressed",v===get());b.onclick=()=>{set(v);menus();start()};box.append(b)})}
@@ -249,8 +267,9 @@ function answer(v){ms+=Date.now()-t0;const q=quiz[i],r=judge(v,q);if(r.ok)score+
 function end(){if(!retry&&!peeked)record();stage.innerHTML=`<p class="verdict">本回合成績</p><p class="formula">${score} / ${quiz.length}</p>`+
  (wrong.length?`<p>需要再練習：</p><ul>${wrong.map(q=>`<li><span>${q.name}</span><b>${pretty(q.ans[0])}</b></li>`).join("")}</ul>`:`<p style="text-align:center">全部答對！</p>`)+
  `<div class="row">${wrong.length?'<button class="go" id="redo">重練錯題</button>':""}<button id="again">再玩一回</button></div>`+
- (retry?"":`<div class="intro">${peeked?'<p class="muted">本回合看過價數表，成績不列入排行榜。</p>':""}${boardHTML(key())}</div>`);
- if(wrong.length){const w=wrong;$("redo").onclick=()=>start(w)}$("again").onclick=()=>start()}
+ (retry?"":`<div class="intro">${peeked?'<p class="muted">本回合看過價數表，成績不列入排行榜。</p>':""}${SCORE_URL&&!peeked?'<div class="row"><button class="go" id="up">上傳分數</button></div><p class="muted" id="upmsg" style="text-align:center"></p>':""}${boardHTML(key())}</div>`);
+ if(wrong.length){const w=wrong;$("redo").onclick=()=>start(w)}$("again").onclick=()=>start();
+ uploader();loadClass(key())}
 $("nick").value=load("chemNick","");$("nick").oninput=()=>save("chemNick",$("nick").value);
 $("rank").onclick=showBoard;
 $("vpanel").innerHTML=valence();
