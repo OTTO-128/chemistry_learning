@@ -98,12 +98,12 @@ const DATA=`氧化物;氧化汞;HgO;紅色或橘黃色固體，加熱會分解�
 氧化物;二氧化矽;SiO2;砂和石英的主要成分，是製造玻璃的原料。
 氧化物;二氧化錳;MnO2;黑色固體，常作雙氧水分解製氧的催化劑，也用於乾電池。
 氧化物;過氧化氫;H2O2;水溶液俗稱雙氧水，可用於消毒和漂白。
-酸;鹽酸;HCl;氯化氫的水溶液，是強酸。胃液中含有鹽酸。
+酸;氯化氫;HCl;有刺激性氣味的無色氣體。水溶液俗稱鹽酸，是強酸，胃液中就含有鹽酸。
 酸;硫酸;H2SO4;強酸，濃硫酸有強烈脫水性。稀釋時要把酸慢慢倒入水中。
 酸;硝酸;HNO3;強酸，也是強氧化劑，常用於製造肥料和炸藥。
 酸;碳酸;H2CO3;二氧化碳溶於水生成的弱酸，不穩定，容易分解。
 酸;磷酸;H3PO4;中等強度的酸，可樂等飲料中常添加。
-酸;乙酸;CH3COOH|C2H4O2;俗稱醋酸，是食醋酸味的來源。
+酸;乙酸;CH3COOH|C2H4O2;俗稱醋酸或冰醋酸（純物質），是食醋酸味的來源。
 鹼;氫氧化鈉;NaOH;俗稱燒鹼或苛性鈉，有強腐蝕性，用於製造肥皂。
 鹼;氫氧化鉀;KOH;俗稱苛性鉀，是強鹼，可用於製造液體肥皂。
 鹼;氫氧化鈣;Ca(OH)2;俗稱熟石灰，水溶液稱為石灰水。
@@ -126,10 +126,138 @@ const DATA=`氧化物;氧化汞;HgO;紅色或橘黃色固體，加熱會分解�
 鹽;硝酸銀;AgNO3;可用來檢驗氯離子，沾到皮膚會留下黑斑。
 鹽;過錳酸鉀;KMnO4;深紫色晶體，是強氧化劑。
 鹽;碘化鉀;KI;白色固體，可幫助雙氧水快速分解。
-其他;甲烷;CH4;天然氣的主要成分，也是一種溫室氣體。
-其他;乙醇;C2H5OH|C2H6O;俗稱酒精，可飲用酒類中的成分，75% 水溶液常用於消毒。
-其他;葡萄糖;C6H12O6;光合作用的產物，是細胞重要的能量來源。
-其他;硫化氫;H2S;有臭雞蛋味的有毒氣體。`.split("\n").map(l=>{const [cat,name,f,intro]=l.split(";");return{cat,name,ans:f.split("|"),intro}});
+有機物;甲烷;CH4;天然氣和沼氣的主要成分，也是一種溫室氣體。
+有機物;乙醇;C2H5OH|C2H6O;俗稱酒精，可飲用酒類中的成分，75% 水溶液常用於消毒。
+有機物;葡萄糖;C6H12O6;光合作用的產物，是細胞重要的能量來源。
+其他;硫化氫;H2S;有臭雞蛋味的有毒氣體。
+氧化物;氧化鈉;Na2O;白色固體，遇水生成氫氧化鈉。
+氧化物;過氧化鈉;Na2O2;淡黃色固體，能和二氧化碳反應放出氧氣。
+氧化物;氧化鉀;K2O;鹼性氧化物，遇水生成氫氧化鉀。
+氧化物;氧化鋰;Li2O;白色固體，可用於陶瓷和玻璃。
+氧化物;氧化鋇;BaO;白色固體，遇水生成氫氧化鋇。
+氧化物;氧化鋅;ZnO;白色粉末，常用於防曬乳和藥膏。
+氧化物;氧化銀;Ag2O;棕黑色固體，加熱會分解出銀和氧氣。
+氧化物;氧化亞鐵;FeO;黑色固體，其中鐵為 +2 價。
+氧化物;二氧化鈦;TiO2;常見的白色顏料，也用於防曬品。
+氧化物;二氧化鉛;PbO2;深褐色固體，是鉛蓄電池的正極材料。
+氧化物;一氧化鉛;PbO;黃色或紅色固體，俗稱密陀僧。
+氧化物;二氧化錫;SnO2;白色固體，可用於陶瓷釉料和氣體感測器。
+氧化物;三氧化二鉻;Cr2O3;綠色固體，可作綠色顏料。
+氧化物;三氧化鉻;CrO3;暗紅色固體，是強氧化劑，有毒。
+氧化物;五氧化二釩;V2O5;接觸法製硫酸時常用的催化劑。
+氧化物;一氧化二氮;N2O;俗稱笑氣，可作麻醉氣體。
+氧化物;三氧化二氮;N2O3;低溫下為藍色液體，很不穩定。
+氧化物;四氧化二氮;N2O4;無色，可和紅棕色的二氧化氮互相轉換。
+氧化物;五氧化二氮;N2O5;白色固體，溶於水生成硝酸。
+氧化物;五氧化二磷;P2O5|P4O10;白色粉末，吸水力很強，常作乾燥劑。實際分子為 P4O10。
+氧化物;三氧化二硼;B2O3;用於製造耐熱的硼矽玻璃。
+氧化物;七氧化二錳;Mn2O7;油狀液體，氧化力極強，很危險。
+其他;臭氧;O3;氧的同素異形體。平流層的臭氧層能吸收紫外線。
+酸;氫氟酸;HF;氟化氫的水溶液，能腐蝕玻璃，毒性很強。
+酸;氫溴酸;HBr;溴化氫的水溶液，是強酸。
+酸;氫碘酸;HI;碘化氫的水溶液，是強酸。
+酸;氫氰酸;HCN;氰化氫的水溶液，有劇毒。
+酸;亞硫酸;H2SO3;二氧化硫溶於水生成的弱酸。
+酸;亞硝酸;HNO2;不穩定的弱酸。
+酸;次氯酸;HClO;漂白水消毒作用的主要來源。
+酸;亞氯酸;HClO2;不穩定的酸，其中氯為 +3 價。
+酸;氯酸;HClO3;強酸，也是強氧化劑。
+酸;過氯酸;HClO4;酸性很強，濃溶液遇有機物可能爆炸。
+酸;硼酸;H3BO3;弱酸，可用於防腐和控制核反應。
+酸;矽酸;H2SiO3;膠狀弱酸，脫水後可製成矽膠乾燥劑。
+酸;鉻酸;H2CrO4;只存在於水溶液中的強酸，有毒。
+酸;甲酸;HCOOH|CH2O2;俗稱蟻酸，螞蟻叮咬的分泌物中含有它。
+酸;乙二酸;H2C2O4|C2H2O4|(COOH)2;俗稱草酸，菠菜等蔬菜中含有它。
+鹼;氫氧化鋰;LiOH;可用來吸收太空艙中的二氧化碳。
+鹼;氫氧化鎂;Mg(OH)2;白色固體，懸浮液俗稱鎂乳，可作制酸劑。
+鹼;氫氧化銅;Cu(OH)2;藍色沉澱，加熱會變成黑色的氧化銅。
+鹼;氫氧化亞鐵;Fe(OH)2;白色沉澱，在空氣中容易氧化變色。
+鹼;氫氧化鐵;Fe(OH)3;紅褐色沉澱。
+鹼;氫氧化鋅;Zn(OH)2;白色沉澱，具兩性。
+鹼;氫氧化鍶;Sr(OH)2;強鹼，可用於製糖工業。
+鹼;氫氧化銨;NH4OH;常用來表示氨的水溶液，俗稱氨水。
+鹽;氟化鈉;NaF;少量添加在牙膏中可預防蛀牙。
+鹽;氟化鈣;CaF2;螢石的主要成分。
+鹽;溴化鉀;KBr;早期曾用作鎮靜劑。
+鹽;溴化銀;AgBr;對光敏感，用於傳統照相底片。
+鹽;碘化銀;AgI;黃色固體，可用於人造雨。
+鹽;碘化鉛;PbI2;鮮黃色沉澱，常見於沉澱實驗。
+鹽;氯化鋅;ZnCl2;易潮解，可用於焊接助熔劑。
+鹽;氯化鋁;AlCl3;有機化學中常用的催化劑。
+鹽;氯化亞鐵;FeCl2;淺綠色固體。
+鹽;氯化鐵;FeCl3;可用來蝕刻銅電路板。
+鹽;氯化銅;CuCl2;水溶液呈藍綠色。
+鹽;氯化鋇;BaCl2;可用來檢驗硫酸根，有毒。
+鹽;氯化亞汞;Hg2Cl2;俗稱甘汞，可用於參考電極。
+鹽;氯化汞;HgCl2;俗稱昇汞，有劇毒。
+鹽;氯化亞錫;SnCl2;常用的還原劑。
+鹽;氯化鈷;CoCl2;乾燥時呈藍色，遇水轉為粉紅色，可檢驗水分。
+鹽;次氯酸鈉;NaClO;漂白水的主要成分。不可和酸性清潔劑混用。
+鹽;次氯酸鈣;Ca(ClO)2;漂白粉的有效成分，用於泳池消毒。
+鹽;氯酸鉀;KClO3;受熱放出氧氣，用於火柴。
+鹽;碳酸鉀;K2CO3;草木灰的主要成分之一。
+鹽;碳酸鎂;MgCO3;白色固體，體操選手用的止滑粉含有它。
+鹽;碳酸鋇;BaCO3;白色固體，有毒。
+鹽;碳酸銅;CuCO3;綠色固體，銅綠的成分與它有關。
+鹽;碳酸銨;(NH4)2CO3;受熱分解放出氨氣。
+鹽;碳酸氫鈣;Ca(HCO3)2;存在於暫時硬水中，和鐘乳石的形成有關。
+鹽;硫酸鈉;Na2SO4;十水合物俗稱芒硝。
+鹽;硫酸鉀;K2SO4;常用的鉀肥。
+鹽;硫酸鎂;MgSO4;七水合物俗稱瀉鹽。
+鹽;硫酸鋅;ZnSO4;可用於補充鋅。
+鹽;硫酸亞鐵;FeSO4;俗稱綠礬（七水合物），可治療缺鐵性貧血。
+鹽;硫酸鐵;Fe2(SO4)3;可作淨水的混凝劑。
+鹽;硫酸鋁;Al2(SO4)3;淨水和造紙常用的藥品。
+鹽;硫酸銨;(NH4)2SO4;常用的氮肥。
+鹽;硫酸鉛;PbSO4;鉛蓄電池放電時的產物。
+鹽;硫酸氫鈉;NaHSO4;水溶液呈酸性。
+鹽;亞硫酸鈉;Na2SO3;常用的還原劑和抗氧化劑。
+鹽;硫代硫酸鈉;Na2S2O3;俗稱大蘇打或海波，用於照相定影。
+鹽;硫化鈉;Na2S;用於皮革脫毛。
+鹽;硫化亞鐵;FeS;和酸反應產生硫化氫。
+鹽;硫化銅;CuS;黑色沉澱。
+鹽;硫化鋅;ZnS;可作螢光材料。
+鹽;硝酸鈉;NaNO3;俗稱智利硝石。
+鹽;硝酸鈣;Ca(NO3)2;可作肥料。
+鹽;硝酸銅;Cu(NO3)2;藍色晶體，銅和硝酸反應可得。
+鹽;硝酸鉛;Pb(NO3)2;可溶性鉛鹽，有毒。
+鹽;硝酸銨;NH4NO3;氮肥，受熱或撞擊可能爆炸。
+鹽;亞硝酸鈉;NaNO2;用於肉品保色，用量受到限制。
+鹽;磷酸鈉;Na3PO4;水溶液呈鹼性，可作清潔劑。
+鹽;磷酸鈣;Ca3(PO4)2;骨骼和牙齒的礦物質與它相近。
+鹽;磷酸二氫鈣;Ca(H2PO4)2;過磷酸鈣肥料的有效成分。
+鹽;乙酸鈉;CH3COONa|NaCH3COO|C2H3O2Na;俗稱醋酸鈉，可用於暖暖包。
+鹽;鉻酸鉀;K2CrO4;黃色晶體，有毒。
+鹽;二鉻酸鉀;K2Cr2O7;橘紅色晶體，是強氧化劑，有毒。
+鹽;氰化鉀;KCN;有劇毒。
+有機物;乙烷;C2H6;天然氣的成分之一。
+有機物;丙烷;C3H8;液化石油氣的成分。
+有機物;丁烷;C4H10;打火機和卡式瓦斯罐的燃料。
+有機物;乙烯;C2H4;能催熟水果，也是製造塑膠的原料。
+有機物;丙烯;C3H6;聚丙烯塑膠的原料。
+有機物;乙炔;C2H2;俗稱電石氣，燃燒溫度高，可用於焊接。
+有機物;苯;C6H6;環狀結構的有機溶劑，是致癌物。
+有機物;甲苯;C7H8|C6H5CH3;常見的有機溶劑。
+有機物;甲醇;CH3OH|CH4O;俗稱木精，有毒，誤飲可能失明。
+有機物;甲醛;HCHO|CH2O;水溶液俗稱福馬林，可保存標本。
+有機物;丙酮;CH3COCH3|C3H6O;常見溶劑，可用來卸指甲油。
+有機物;乙醚;C2H5OC2H5|C4H10O;早期常用的麻醉劑，極易燃。
+有機物;乙二醇;C2H4(OH)2|C2H6O2;汽車水箱防凍劑的成分。
+有機物;丙三醇;C3H5(OH)3|C3H8O3;俗稱甘油，可用於保濕。
+有機物;乙酸乙酯;CH3COOC2H5|C4H8O2;有水果香味，常作溶劑。
+有機物;蔗糖;C12H22O11;日常食用的砂糖。
+有機物;尿素;CO(NH2)2|CH4N2O;人體排出含氮廢物的主要形式，也是肥料。
+有機物;苯酚;C6H5OH|C6H6O;俗稱石炭酸，曾用作消毒劑。
+有機物;苯甲酸;C6H5COOH|C7H6O2;常見的食品防腐劑原料。
+其他;碳化鈣;CaC2;俗稱電石，遇水產生乙炔。
+其他;碳化矽;SiC;俗稱金剛砂，硬度高，可作磨料和半導體。
+其他;二硫化碳;CS2;易燃有毒的液體溶劑。
+其他;四氯化碳;CCl4;早期用作滅火劑和溶劑，有毒。
+其他;磷化氫;PH3;有毒氣體。
+其他;氫化鈉;NaH;其中氫為 −1 價，遇水放出氫氣。
+其他;三氯化磷;PCl3;遇水會劇烈反應。
+其他;五氯化磷;PCl5;常用的氯化劑。
+其他;六氟化硫;SF6;很穩定的絕緣氣體，也是強力的溫室氣體。`.split("\n").map(l=>{const [cat,name,f,intro]=l.split(";");return{cat,name,ans:f.split("|"),intro}});
 
 const clean=s=>s.normalize("NFKC").replace(/\s/g,"");
 const pretty=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";").replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>");
@@ -224,7 +352,7 @@ function uploader(){const btn=$("up"),msg=$("upmsg");if(!btn)return;
   try{const d=await (await fetch(SCORE_URL,{method:"POST",body:JSON.stringify({...data,name})})).json();if(!d.ok)throw 0;
    btn.textContent="已上傳";msg.textContent="";loadClass(data.board)}
   catch{btn.disabled=false;msg.textContent="上傳失敗，請檢查網路後再試一次。"}}}
-function boardHTML(k){if(SCORE_URL)return `<p><strong>排行榜</strong>（${boardName(k)}）</p><div id="cb"></div><p class="muted">先比答對題數，再比作答時間。</p>`;
+function boardHTML(k){if(SCORE_URL)return `<p><strong>全班排行榜</strong>（${boardName(k)}）</p><div id="cb"></div><p class="muted">先比答對題數，再比作答時間。</p>`;
  const list=load("chemRank",{})[k]||[];
  return `<p><strong>排行榜</strong>（${boardName(k)}）</p>`+(list.length?rows(list):`<p class="muted">還沒有紀錄。完成一回合就會上榜。</p>`)+`<p class="muted">先比答對題數，再比作答時間。紀錄只存在這台裝置。</p>`}
 function showBoard(){stage.innerHTML=boardHTML(key())+`<div class="row" style="margin-top:12px"><button class="go" id="again">開始挑戰</button>${SCORE_URL?"":'<button id="wipe">清除排行榜</button>'}</div>`;
@@ -232,11 +360,12 @@ function showBoard(){stage.innerHTML=boardHTML(key())+`<div class="row" style="m
  $("again").onclick=()=>start();
  $("wipe").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="再按一次確定清除";return}save("chemRank",{});showBoard()}}
 function chips(box,list,get,set,fmt){box.innerHTML="";list.forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);b.setAttribute("aria-pressed",v===get());b.onclick=()=>{set(v);menus();start()};box.append(b)})}
-function menus(){chips($("modes"),["f","v"],()=>mode,v=>{if(v!==mode)cat="全部";mode=v},v=>v==="f"?"化學式測驗":"價數測驗");chips($("cats"),mode==="v"?["全部","陽離子","陰離子"]:["全部","氧化物","酸","鹼","鹽","其他"],()=>cat,v=>cat=v,v=>v);chips($("lens"),[5,10,20,0],()=>len,v=>len=v,v=>v?v+" 題":"全部題目");
+function menus(){chips($("modes"),["f","v"],()=>mode,v=>{if(v!==mode)cat="全部";mode=v},v=>v==="f"?"化學式測驗":"價數測驗");chips($("cats"),mode==="v"?["全部","陽離子","陰離子"]:["全部","氧化物","酸","鹼","鹽","有機物","其他"],()=>cat,v=>cat=v,v=>v);chips($("lens"),[5,10,20,0],()=>len,v=>len=v,v=>v?v+" 題":"全部題目");
  const b=document.createElement("button");b.textContent="價數表";b.id="vbtn";b.setAttribute("aria-expanded",!$("vpanel").hidden);
  b.onclick=()=>{const p=$("vpanel");p.hidden=!p.hidden;if(mode==="v"&&!p.hidden&&$("stage").querySelector(".val-ans"))peeked=true;b.setAttribute("aria-expanded",!p.hidden)};$("lens").append(b)}
 function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a}
-function start(list){const pool=shuffle(list?[...list]:(mode==="v"?VDATA:DATA).filter(d=>cat==="全部"||d.cat===cat));quiz=!list&&len?pool.slice(0,len):pool;i=0;score=0;wrong=[];ms=0;retry=!!list;peeked=mode==="v"&&!$("vpanel").hidden;ask()}
+function start(list){const pool=shuffle(list?[...list]:(mode==="v"?VDATA:DATA).filter(d=>cat==="全部"||d.cat===cat));const seen=load("chemSeen",{});
+ quiz=!list&&len?shuffle(pool.slice().sort((a,b)=>(seen[a.name]||0)-(seen[b.name]||0)).slice(0,len)):pool;i=0;score=0;wrong=[];ms=0;retry=!!list;peeked=mode==="v"&&!$("vpanel").hidden;ask()}
 function head(q){return `<div class="top"><span>第 ${i+1} / ${quiz.length} 題・${q.cat}</span><span>答對 ${score} 題</span></div>`}
 function askV(q){
  stage.innerHTML=head(q)+`<p class="name">${q.zh}<br>${pretty(q.f)}</p><p class="muted" style="text-align:center">是幾價？</p><div class="val-ans">${["+1","+2","+3","+4","-1","-2","-3"].map(v=>`<button type="button" data-v="${v.replace("-","−")}">${v.replace("-","−")}</button>`).join("")}</div><div class="row"><button type="button" id="skip">不會，看解答</button></div>`;
@@ -250,14 +379,14 @@ function answerV(v){ms+=Date.now()-t0;const q=quiz[i],ok=v===q.ans[0];if(ok)scor
  (others.length?`<p class="muted" style="text-align:center">比較：${others.map(d=>`${d.zh} ${ion(d.f,d.ans[0])}`).join("、")}</p>`:"")+
  `<div class="row" style="margin-top:14px"><button class="go" id="next">${i+1<quiz.length?"下一題":"看成績"}</button></div>`;
  $("next").onclick=()=>{++i<quiz.length?ask():end()};$("next").focus()}
-function ask(){const q=quiz[i];t0=Date.now();if(mode==="v")return askV(q);
+function ask(){const q=quiz[i];t0=Date.now();{const seen=load("chemSeen",{});seen[q.name]=(seen[q.name]||0)+1;save("chemSeen",seen)}if(mode==="v")return askV(q);
  stage.innerHTML=head(q)+`<p class="name">${q.name}</p><form id="form"><input id="ans" aria-label="輸入化學式" placeholder="點此輸入" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="preview" id="pv"></div><div class="kp" id="kp" hidden></div><div class="row"><button class="go">送出答案</button><button type="button" id="skip">不會，看解答</button></div></form>`;
  const inp=$("ans");inp.oninput=()=>$("pv").innerHTML=pretty(clean(inp.value));
  keypad($("kp"),inp);
  $("form").onsubmit=e=>{e.preventDefault();if(clean(inp.value))answer(inp.value)};
  $("skip").onclick=()=>answer("")}
 function answer(v){ms+=Date.now()-t0;const q=quiz[i],r=judge(v,q);if(r.ok)score++;else wrong.push(q);
- const url="https://zh.wikipedia.org/zh-tw/"+encodeURIComponent(q.name);
+ const url="https://zh.wikipedia.org/w/index.php?variant=zh-tw&search="+encodeURIComponent(q.name);
  stage.innerHTML=head(q)+`<p class="verdict ${r.ok?"ok":"bad"}">${r.ok?"✓ 答對了！":v?"✗ 答錯了":"看看解答"}</p>`+
  (!r.ok&&v?`<p class="muted" style="text-align:center">你的答案：${pretty(clean(v))}${r.tip?"<br>"+r.tip:""}</p>`:"")+
  `<p class="name" style="margin:12px 0 0;font-size:1.6rem">${q.name}</p><p class="formula">${pretty(q.ans[0])}</p>
